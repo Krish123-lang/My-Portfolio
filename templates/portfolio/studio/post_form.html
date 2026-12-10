@@ -1,0 +1,23 @@
+{% extends 'portfolio/base.html' %}
+{% load static %}{% load portfolio_tags %}
+{% block title %}{% if is_new %}New article{% else %}Edit {{ post.title }}{% endif %} — Studio{% endblock %}
+{% block content %}
+<main class="studio form-page">
+  <div class="wrap">
+    <a class="back-link" href="{% url 'portfolio:post_list' %}">← All articles</a>
+    <div class="form-page-head reveal"><p class="section-kicker">CONTENT / WRITING</p><h1>{% if is_new %}Write something new{% else %}Edit article{% endif %}</h1><p>Markdown is rendered safely on the server. Headings become an automatic table of contents.</p></div>
+    <form method="post" enctype="multipart/form-data" class="content-form reveal delay-1">
+      {% csrf_token %}
+      {% for field in form %}
+        {% if field.name == 'content_markdown' %}
+          {% include 'portfolio/markdown_field.html' with field=field label='Article content (Markdown)' %}
+        {% else %}
+          <label class="field {% if field.name == 'excerpt' or field.name == 'tags' %}field-wide{% endif %}"><span>{{ field.label }}{% if field.field.required %} <b>*</b>{% endif %}</span>{{ field }}{% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}</label>
+        {% endif %}
+      {% endfor %}
+      <div class="form-actions"><a class="button button-quiet" href="{% url 'portfolio:post_list' %}">Cancel</a><button class="button button-primary" type="submit">{% if is_new %}Create article{% else %}Save changes{% endif %} {% icon 'check' 15 %}</button></div>
+    </form>
+  </div>
+</main>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/markdown-editor.js' %}" defer></script>{% endblock %}

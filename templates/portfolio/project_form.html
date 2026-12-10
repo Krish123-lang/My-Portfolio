@@ -1,0 +1,30 @@
+{% extends 'portfolio/base.html' %}
+{% load static %}{% load portfolio_tags %}
+{% block title %}{% if is_new %}New project{% else %}Edit {{ project.title }}{% endif %} — Studio{% endblock %}
+{% block content %}
+<main class="studio form-page">
+  <div class="wrap">
+    <a class="back-link" href="{% url 'portfolio:project_list' %}">← All projects</a>
+    <div class="form-page-head reveal"><p class="section-kicker">CONTENT / PROJECTS</p><h1>{% if is_new %}Add a new project{% else %}Edit project{% endif %}</h1><p>Drafts stay private until you publish. Use the gallery to add more images after saving.</p></div>
+    <form method="post" enctype="multipart/form-data" class="content-form reveal delay-1">
+      {% csrf_token %}
+      {% for field in form %}
+        {% if field.name == 'description_markdown' or field.name == 'challenge_markdown' or field.name == 'approach_markdown' or field.name == 'outcome_markdown' %}
+          {% include 'portfolio/markdown_field.html' with field=field %}
+        {% elif field.name == 'tags' %}
+          <label class="field field-wide"><span>{{ field.label }}</span>{{ field }}{% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}<small>Comma separated. Used for filters and related work.</small></label>
+        {% else %}
+          <label class="field"><span>{{ field.label }}{% if field.field.required %} <b>*</b>{% endif %}</span>{{ field }}{% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}</label>
+        {% endif %}
+      {% endfor %}
+      <div class="form-actions"><a class="button button-quiet" href="{% url 'portfolio:project_list' %}">Cancel</a><button class="button button-primary" type="submit">{% if is_new %}Create project{% else %}Save changes{% endif %} {% icon 'check' 15 %}</button></div>
+    </form>
+    {% if project %}
+      <div class="form-followup reveal"><span>{% icon 'image' 17 %}</span><div><strong>Gallery — {{ project.images.count }} image{{ project.images.count|pluralize }}</strong><p>Add screenshots and detail images to this project.</p></div><a class="button button-outline" href="{% url 'portfolio:gallery' project.pk %}">Manage gallery {% icon 'arrow-up-right' 14 %}</a></div>
+    {% else %}
+      <div class="form-followup reveal"><span>{% icon 'info' 17 %}</span><div><strong>Next: add a gallery</strong><p>Save the project first, then upload supporting images.</p></div></div>
+    {% endif %}
+  </div>
+</main>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/markdown-editor.js' %}" defer></script>{% endblock %}

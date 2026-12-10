@@ -1,0 +1,15 @@
+{% extends 'portfolio/base.html' %}
+{% load portfolio_tags %}
+{% block title %}{{ message.subject|default:'Message' }} — Studio{% endblock %}
+{% block content %}
+<main class="studio">
+  <div class="wrap">
+    <a class="back-link" href="{% url 'portfolio:messages' %}">← Back to inbox</a>
+    <article class="message-detail reveal">
+      <div class="message-detail-head"><div><p class="section-kicker">MESSAGE / {{ message.created_at|date:'F j, Y H:i' }}</p><h1>{{ message.subject|default:'No subject' }}</h1><div class="message-sender"><span class="message-avatar">{{ message.name|slice:':1'|upper }}</span><div><strong>{{ message.name }}</strong><span>{{ message.email }}</span></div></div></div><span class="publish-state {% if message.is_read %}is-published{% endif %}"><i></i>{% if message.is_read %}Read{% else %}Unread{% endif %}</span></div>
+      <div class="message-body">{{ message.message|linebreaks }}</div>
+      <div class="message-actions"><a class="button button-primary" href="mailto:{{ message.email }}?subject=Re: {{ message.subject|urlencode }}">Reply by email {% icon 'send' 15 %}</a><form method="post">{% csrf_token %}<input type="hidden" name="action" value="toggle"><button class="button button-quiet" type="submit">Mark as {% if message.is_read %}unread{% else %}read{% endif %}</button></form><form method="post" action="{% url 'portfolio:message_delete' message.pk %}">{% csrf_token %}<button class="button button-danger" type="submit">Delete</button></form></div>
+    </article>
+  </div>
+</main>
+{% endblock %}

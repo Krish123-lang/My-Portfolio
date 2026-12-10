@@ -1,0 +1,19 @@
+{% extends 'portfolio/base.html' %}
+{% load portfolio_tags %}
+{% block title %}Search — {% if profile %}{{ profile.name }}{% endif %}{% endblock %}
+{% block content %}
+<main>
+  <section class="page-hero wrap">
+    <p class="eyebrow reveal"><span class="eyebrow-line"></span>SEARCH / ARCHIVE</p>
+    <h1 class="page-title reveal delay-1">Find something <em>specific.</em></h1>
+    <form class="search-page-form reveal delay-2" action="{% url 'portfolio:search' %}" method="get"><label>{% icon 'search' 20 %}<input type="search" name="q" value="{{ query }}" placeholder="Search projects and writing…" autofocus></label><button class="button button-primary" type="submit">Search</button></form>
+  </section>
+  <section class="wrap search-results">
+    {% if query %}
+      {% if results %}<p class="section-kicker reveal">{{ results|length }} RESULT{{ results|length|pluralize }} FOR “{{ query }}”</p>
+      <div class="result-list">{% for item in results %}<a class="result-item reveal" href="{{ item.url }}"><span class="result-type mono">{{ item.type }}</span><div><strong>{{ item.title }}</strong><p>{{ item.description }}</p></div>{% icon 'arrow-up-right' 17 %}</a>{% endfor %}</div>
+      {% else %}<div class="empty-state reveal"><span class="mono">NO RESULTS</span><h3>Nothing matched “{{ query }}”.</h3><p>Try a shorter or different search term.</p></div>{% endif %}
+    {% else %}<div class="empty-state reveal"><span class="mono">READY WHEN YOU ARE</span><h3>Search the whole portfolio.</h3><p>Projects, articles, and pages — one place.</p></div>{% endif %}
+  </section>
+</main>
+{% endblock %}

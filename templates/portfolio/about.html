@@ -1,0 +1,81 @@
+{% extends 'portfolio/base.html' %}
+{% load portfolio_tags %}
+{% block title %}About — {% if profile %}{{ profile.name }}{% endif %}{% endblock %}
+{% block meta_description %}About {{ profile.name|default:'the engineer' }}: experience, skills, education, and the way I work.{% endblock %}
+{% block content %}
+<main>
+  <section class="page-hero about-hero wrap">
+    <div class="about-hero-grid">
+      <div class="reveal">
+        <p class="eyebrow"><span class="eyebrow-line"></span>THE PERSON BEHIND THE WORK</p>
+        <h1 class="page-title">About <em>{{ profile.name|default:'me' }}.</em></h1>
+        <p class="page-lede">{{ profile.role }}. {{ profile.tagline }}</p>
+        <div class="about-hero-actions">
+          {% if profile.resume %}<a class="button button-primary" href="{{ profile.resume.url }}" target="_blank" rel="noopener">Download résumé {% icon 'download' 15 %}</a>{% endif %}
+          <a class="button button-outline" href="{% url 'portfolio:contact' %}">Get in touch</a>
+        </div>
+      </div>
+      <div class="about-portrait reveal delay-1">
+        {% if profile.portrait %}<img src="{{ profile.portrait.url }}" alt="Portrait of {{ profile.name }}">{% else %}<span class="about-portrait-initials">{{ profile.initials }}</span>{% endif %}
+        <div class="about-portrait-tag mono">{{ experience_years|default:profile.experience_years }} YEARS / BUILDING</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band about-story">
+    <div class="wrap section about-story-grid">
+      <div class="reveal"><p class="section-kicker">01 / THE SHORT VERSION</p><h2 class="section-title">Curiosity, <em>discipline,</em> and a bias for clarity.</h2></div>
+      <div class="reveal delay-1"><div class="markdown-output prose">{{ profile.about_html|safe }}</div><div class="skill-chips">{% for skill in profile.skill_list %}<span class="chip">{{ skill }}</span>{% endfor %}</div></div>
+    </div>
+  </section>
+
+  <section class="wrap section" id="timeline">
+    <div class="section-head reveal"><div><p class="section-kicker">02 / EXPERIENCE</p><h2 class="section-title">The road <em>so far.</em></h2></div><span class="mono section-side-note">SELECTED ROLES</span></div>
+    <div class="timeline timeline-detailed">
+      {% for job in experiences %}
+      <article class="timeline-item reveal {% cycle '' 'delay-1' %}">
+        <div class="timeline-marker"><span></span></div>
+        <div class="timeline-date mono">{{ job.start_date|date:'M Y' }} — {% if job.is_current %}PRESENT{% else %}{{ job.end_date|date:'M Y' }}{% endif %}</div>
+        <div class="timeline-content"><div class="timeline-title-row"><h3>{{ job.role }}</h3><span class="tag">{{ job.employment_type|default:'Full-time' }}</span></div><p class="timeline-org">{{ job.company }}{% if job.location %} · {{ job.location }}{% endif %}</p><div class="markdown-output prose tiny">{{ job.description_html|safe }}</div></div>
+      </article>
+      {% empty %}<div class="empty-state"><p>No experience entries yet.</p></div>{% endfor %}
+    </div>
+  </section>
+
+  <section class="band skills-band">
+    <div class="wrap section">
+      <div class="section-head reveal"><div><p class="section-kicker">03 / CAPABILITIES</p><h2 class="section-title">Tools I reach <em>for.</em></h2></div><p class="section-intro">A working knowledge is useful. Knowing when not to use a tool is more useful.</p></div>
+      <div class="skills-grouped">
+        {% for category, items in skills.items %}
+        <div class="skill-group reveal"><h3>{{ category }}<span class="mono">{{ items|length|stringformat:'02d' }}</span></h3><div class="skill-bars">
+          {% for skill in items %}<div class="skill-bar"><span>{{ skill.name }}</span><div class="bar-track"><i style="width:{{ skill.proficiency|add:0 }}0%"></i></div><span class="mono">{{ skill.proficiency }}/5</span></div>{% endfor %}
+        </div></div>
+        {% empty %}<div class="empty-state"><p>No skills listed yet.</p></div>{% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap section education-section">
+    <div class="education-grid">
+      <div class="reveal"><p class="section-kicker">04 / EDUCATION</p><h2 class="section-title">Where I <em>learned.</em></h2><div class="education-list">
+        {% for item in education %}<article class="education-item"><h3>{{ item.degree }}{% if item.field_of_study %} · {{ item.field_of_study }}{% endif %}</h3><p class="mono">{{ item.year_range }}</p><p class="timeline-org">{{ item.school }}</p>{% if item.description %}<p class="muted-small">{{ item.description }}</p>{% endif %}</article>{% empty %}<p class="muted-small">No education entries yet.</p>{% endfor %}
+      </div></div>
+      <div class="reveal delay-1"><p class="section-kicker">05 / CERTIFICATIONS</p><h2 class="section-title">Proof of <em>practice.</em></h2><div class="cert-list">
+        {% for item in certifications %}<a class="cert-item" href="{{ item.credential_url|default:'#' }}" {% if item.credential_url %}target="_blank" rel="noopener noreferrer"{% endif %}><span class="cert-icon">{% icon 'award' 22 %}</span><div><strong>{{ item.name }}</strong><span>{{ item.issuer }}{% if item.issue_year %} · {{ item.issue_year }}{% endif %}</span></div>{% if item.credential_url %}{% icon 'arrow-up-right' 14 %}{% endif %}</a>{% empty %}<p class="muted-small">No certifications listed yet.</p>{% endfor %}
+      </div></div>
+    </div>
+  </section>
+
+  {% if services %}
+  <section class="band services-band"><div class="wrap section"><div class="section-head reveal"><div><p class="section-kicker">06 / HOW I HELP</p><h2 class="section-title">Ways we can <em>work together.</em></h2></div></div><div class="service-grid">{% for service in services %}<article class="service-card reveal {% cycle '' 'delay-1' %}"><span class="service-icon">{% icon service.icon 24 %}</span><span class="service-number mono">{{ forloop.counter|stringformat:'02d' }}</span><h3>{{ service.title }}</h3><p>{{ service.description }}</p></article>{% endfor %}</div></div></section>
+  {% endif %}
+
+  {% if testimonials %}
+  <section class="wrap section testimonial-strip"><div class="section-head reveal"><div><p class="section-kicker">07 / COLLABORATORS</p><h2 class="section-title">Good people, <em>good work.</em></h2></div></div><div class="testimonial-list">{% for item in testimonials %}<article class="testimonial-inline reveal"><div class="stars mono">{% for n in "12345"|make_list %}{% if forloop.counter <= item.rating %}★{% else %}☆{% endif %}{% endfor %}</div><blockquote>{{ item.quote }}</blockquote><strong>{{ item.client_name }}</strong><span>{{ item.client_role }}{% if item.company %} · {{ item.company }}{% endif %}</span></article>{% endfor %}</div></section>
+  {% endif %}
+
+  <section class="wrap section about-contact">
+    <div class="contact-panel reveal"><div class="contact-panel-glow"></div><div class="contact-panel-copy"><p class="section-kicker">08 / SAY HELLO</p><h2>Let's build something <em>worthwhile.</em></h2><p>{{ profile.contact_note }}</p></div><div class="contact-panel-actions"><a class="button button-primary" href="{% url 'portfolio:contact' %}">Start a conversation {% icon 'arrow-up-right' 15 %}</a>{% if profile.email %}<a class="button button-outline" href="mailto:{{ profile.email }}">{{ profile.email }}</a>{% endif %}</div></div>
+  </section>
+</main>
+{% endblock %}

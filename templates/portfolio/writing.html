@@ -1,0 +1,40 @@
+{% extends 'portfolio/base.html' %}
+{% load portfolio_tags %}
+{% block title %}Writing — {% if profile %}{{ profile.name }}{% endif %}{% endblock %}
+{% block meta_description %}Notes on software, design, craft, and building things that last.{% endblock %}
+{% block content %}
+<main>
+  <section class="page-hero wrap">
+    <p class="eyebrow reveal"><span class="eyebrow-line"></span>THE WORKBENCH / 02</p>
+    <h1 class="page-title reveal delay-1">Notes from the <em>workbench.</em></h1>
+    <p class="page-lede reveal delay-2">Occasional writing about software, design, and the quiet decisions that make products feel good to use.</p>
+  </section>
+
+  {% if featured %}
+  <section class="wrap"><a class="featured-post reveal" href="{{ featured.get_absolute_url }}"><div class="featured-post-media">{% if featured.cover_image %}<img src="{{ featured.cover_image.url }}" alt="" loading="lazy">{% else %}<span class="featured-post-mark">{% icon 'book' 44 %}</span>{% endif %}</div><div class="featured-post-copy"><p class="section-kicker">FEATURED ESSAY</p><h2>{{ featured.title }}</h2><p>{{ featured.excerpt }}</p><span class="post-meta mono">{% if featured.category %}{{ featured.category.name }} · {% endif %}{{ featured.reading_minutes }} MIN READ</span><span class="text-link">Read the article {% icon 'arrow-up-right' 13 %}</span></div></a></section>
+  {% endif %}
+
+  <section class="wrap writing-browser">
+    <form class="filter-bar reveal" method="get" action="{% url 'portfolio:writing' %}">
+      <label class="search-field">{% icon 'search' 17 %}<input type="search" name="q" value="{{ query }}" placeholder="Search articles…" aria-label="Search articles"></label>
+      <label class="select-field"><span class="mono">TOPIC</span><select name="category" onchange="this.form.submit()"><option value="">All topics</option>{% for cat in categories %}<option value="{{ cat.slug }}" {% if category == cat.slug %}selected{% endif %}>{{ cat.name }} ({{ cat.total }})</option>{% endfor %}</select></label>
+      <button class="button button-ghost" type="submit">Search</button>
+    </form>
+    <div class="category-filters reveal">
+      <a href="{% url 'portfolio:writing' %}" class="filter-chip {% if not tag %}is-active{% endif %}">All notes</a>
+      {% for item in all_tags %}<a href="{% url 'portfolio:writing' %}?tag={{ item|urlencode }}" class="filter-chip {% if tag == item %}is-active{% endif %}">#{{ item }}</a>{% endfor %}
+    </div>
+
+    <div class="post-grid post-grid-archive">
+      {% for post in posts %}
+      <a class="post-card reveal {% cycle '' 'delay-1' %}" href="{{ post.get_absolute_url }}">
+        <div class="post-card-media">{% if post.cover_image %}<img src="{{ post.cover_image.url }}" alt="" loading="lazy">{% else %}<span class="mono">{% icon 'book' 30 %}</span>{% endif %}</div>
+        <div class="post-card-body"><span class="post-meta mono">{% if post.category %}{{ post.category.name }} · {% endif %}{{ post.reading_minutes }} MIN READ · {{ post.published_at|date:'M j, Y' }}</span><h3>{{ post.title }}</h3><p>{{ post.excerpt }}</p><div class="tag-list">{% for tag in post.tag_list|slice:':3' %}<span class="tag">#{{ tag }}</span>{% endfor %}</div><span class="post-card-link">Read article {% icon 'arrow-up-right' 13 %}</span></div>
+      </a>
+      {% empty %}
+      <div class="empty-state"><span class="mono">NO ARTICLES</span><h3>Nothing published here yet.</h3><p>Try clearing your filters.</p><a class="text-link" href="{% url 'portfolio:writing' %}">See all writing</a></div>
+      {% endfor %}
+    </div>
+  </section>
+</main>
+{% endblock %}

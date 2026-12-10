@@ -1,0 +1,37 @@
+{% extends 'portfolio/base.html' %}
+{% load portfolio_tags %}
+{% block title %}{% if mode == 'setup' %}Set up two-factor{% else %}Verify your identity{% endif %} — Studio{% endblock %}
+{% block content %}
+<main>
+  <div class="auth-shell wrap">
+    <div class="auth-panel reveal">
+      <span class="auth-mark">{% icon 'shield' 22 %}</span>
+      <p class="section-kicker">STUDIO SECURITY</p>
+      {% if mode == 'setup' %}
+        <h1>Add a second layer.</h1>
+        <p class="auth-copy">Scan the code with an authenticator app, then enter the six-digit code to confirm.</p>
+        <div class="qr-wrap"><img src="{{ qr_data }}" alt="Authenticator setup QR code"></div>
+        <p class="secret-row mono"><span>{{ secret }}</span><button type="button" data-copy data-copy-value="{{ secret }}">{% icon 'copy' 14 %}</button></p>
+        <form method="post" class="stack-form">
+          {% csrf_token %}
+          {% if form.non_field_errors %}<div class="form-errors">{% for error in form.non_field_errors %}<span>{{ error }}</span>{% endfor %}</div>{% endif %}
+          <label class="field"><span>Verification code</span>{{ form.code }}</label>
+          <button class="button button-primary" type="submit">Enable two-factor {% icon 'check' 15 %}</button>
+        </form>
+      {% else %}
+        <h1>One more step.</h1>
+        <p class="auth-copy">Enter the six-digit code from your authenticator app to continue to the studio.</p>
+        <form method="post" class="stack-form">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.GET.next }}">
+          {% if form.non_field_errors %}<div class="form-errors">{% for error in form.non_field_errors %}<span>{{ error }}</span>{% endfor %}</div>{% endif %}
+          <label class="field"><span>Verification code</span>{{ form.code }}</label>
+          <button class="button button-primary" type="submit">Verify {% icon 'arrow-right' 15 %}</button>
+        </form>
+      {% endif %}
+      <form method="post" action="{% url 'portfolio:logout' %}" class="auth-logout">{% csrf_token %}<button type="submit">Sign out instead</button></form>
+    </div>
+    <aside class="auth-aside reveal delay-1"><p class="mono">WHY THIS MATTERS</p><h2>Your content, protected.</h2><p>One-time codes stop stolen passwords from opening the studio. Codes are checked against your device clock with a small time tolerance.</p></aside>
+  </div>
+</main>
+{% endblock %}

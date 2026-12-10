@@ -1,0 +1,4 @@
+{% extends 'portfolio/base.html' %}
+{% load portfolio_tags %}
+{% block title %}Something went wrong — 500{% endblock %}
+{% block content %}<main><section class="wrap error-page reveal"><span class="error-code mono">500</span><p class="section-kicker">UNEXPECTED ERROR</p><h1>Something went wrong.</h1><p>The page couldn't be built this time. Try again in a moment — nothing was lost.</p><div class="error-actions"><a class="button button-primary" href="/">Back to home {% icon 'arrow-up-right' 15 %}</a></div></section></main>{% endblock %}

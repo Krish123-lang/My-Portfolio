@@ -1,0 +1,29 @@
+{% extends 'portfolio/base.html' %}
+{% load portfolio_tags %}
+{% block title %}Security — Studio{% endblock %}
+{% block content %}
+<main class="studio">
+  <div class="wrap">
+    <a class="back-link" href="{% url 'portfolio:dashboard' %}">← Back to studio</a>
+    <div class="studio-heading reveal"><div><p class="section-kicker">PRIVATE / SECURITY</p><h1>Account security</h1><p class="studio-subtitle">Protect the studio with a one-time code from your authenticator app.</p></div></div>
+    <div class="studio-panels">
+      <section class="studio-panel reveal">
+        <div class="studio-panel-head"><div><p class="section-kicker">TWO-FACTOR AUTHENTICATION</p><h2>{% if security and security.two_factor_enabled %}Enabled{% else %}Not configured{% endif %}</h2></div><span class="security-state {% if security and security.two_factor_enabled %}is-on{% endif %}">{% icon 'shield' 18 %}</span></div>
+        <p class="muted-small">When enabled, signing in requires your password plus a six-digit code. Lost your device? Recovery is handled by a site administrator through the Django admin.</p>
+        <div class="security-actions">
+          {% if security and security.two_factor_enabled %}
+          <a class="button button-outline" href="{% url 'portfolio:two_factor_setup' %}">View setup</a>
+          <form method="post" action="{% url 'portfolio:two_factor_disable' %}" class="security-disable"><label class="field"><span>Current code to disable</span><input type="text" name="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" required></label><button class="button button-danger" type="submit">Disable two-factor</button></form>
+          {% else %}
+          <a class="button button-primary" href="{% url 'portfolio:two_factor_setup' %}">Set up two-factor {% icon 'arrow-up-right' 15 %}</a>
+          {% endif %}
+        </div>
+      </section>
+      <section class="studio-panel reveal delay-1">
+        <div class="studio-panel-head"><div><p class="section-kicker">GOOD PRACTICE</p><h2>Built into the studio</h2></div></div>
+        <ul class="practice-list"><li>{% icon 'check-circle' 16 %}<span>Failed sign-ins are throttled after five attempts.</span></li><li>{% icon 'check-circle' 16 %}<span>Uploads are checked for type, size, and pixel dimensions.</span></li><li>{% icon 'check-circle' 16 %}<span>Markdown is sanitized before it reaches visitors.</span></li><li>{% icon 'check-circle' 16 %}<span>Forms use CSRF tokens, honeypots, and rate limits.</span></li><li>{% icon 'check-circle' 16 %}<span>Sessions use HTTP-only, SameSite cookies.</span></li><li>{% icon 'check-circle' 16 %}<span>Every meaningful change is written to the audit log.</span></li></ul>
+      </section>
+    </div>
+  </div>
+</main>
+{% endblock %}

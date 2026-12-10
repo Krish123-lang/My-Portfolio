@@ -1,0 +1,23 @@
+{% extends 'portfolio/base.html' %}
+{% load portfolio_tags %}
+{% block title %}Projects — Studio{% endblock %}
+{% block content %}
+<main class="studio">
+  <div class="wrap">
+    <a class="back-link" href="{% url 'portfolio:dashboard' %}">← Back to studio</a>
+    <div class="studio-heading reveal"><div><p class="section-kicker">CONTENT / PROJECTS</p><h1>Selected work</h1><p class="studio-subtitle">Manage projects, publication status, and ordering.</p></div><a class="button button-primary" href="{% url 'portfolio:project_create' %}">Add project {% icon 'plus' 15 %}</a></div>
+    <div class="project-table reveal">
+      <div class="table-head mono"><span>IMAGE</span><span>PROJECT</span><span>STATUS</span><span>VIEWS</span><span>ACTIONS</span></div>
+      {% for project in projects %}
+      <article class="project-row">
+        <div class="row-thumb">{% if project.cover_image %}<img src="{{ project.cover_image.url }}" alt="">{% else %}<span class="mono">{{ forloop.counter|stringformat:'02d' }}</span>{% endif %}</div>
+        <div class="row-main"><strong>{{ project.title }}</strong><span>{{ project.category|default:'Uncategorized' }}{% if project.year %} · {{ project.year }}{% endif %} · {{ project.images.count }} image{{ project.images.count|pluralize }}</span></div>
+        <span class="publish-state {% if project.is_published %}is-published{% endif %}"><i></i>{% if project.is_published %}Published{% else %}Draft{% endif %}{% if project.is_featured %} · Featured{% endif %}</span>
+        <span class="row-date mono">{{ project.views }} views</span>
+        <div class="row-actions"><a class="icon-link" href="{{ project.get_absolute_url }}" target="_blank" rel="noopener" title="View">VIEW</a><a class="icon-link" href="{% url 'portfolio:gallery' project.pk %}" title="Gallery">GALLERY</a><a class="icon-link" href="{% url 'portfolio:project_edit' project.pk %}" title="Edit">EDIT</a><a class="icon-link danger-link" href="{% url 'portfolio:project_delete' project.pk %}" title="Delete">DEL</a></div>
+      </article>
+      {% empty %}<div class="empty-studio"><span class="mono">NO PROJECTS YET</span><p>Add your first project. Drafts stay private until published.</p><a class="text-link" href="{% url 'portfolio:project_create' %}">Create project {% icon 'arrow-up-right' 13 %}</a></div>{% endfor %}
+    </div>
+  </div>
+</main>
+{% endblock %}

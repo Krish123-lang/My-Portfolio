@@ -1,0 +1,69 @@
+{% extends 'portfolio/base.html' %}
+{% load portfolio_tags %}
+{% block title %}{{ project.title }} — {% if profile %}{{ profile.name }}{% endif %}{% endblock %}
+{% block meta_description %}{{ project.description_plain|truncatechars:200 }}{% endblock %}
+{% block extra_meta %}<meta property="og:title" content="{{ project.title }}">{% if project.cover_image %}<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ project.cover_image.url }}">{% endif %}{% endblock %}
+{% block content %}
+<main>
+  <article class="case-study">
+    <section class="case-hero wrap">
+      <nav class="breadcrumb mono reveal" aria-label="Breadcrumb"><a href="{% url 'portfolio:home' %}">Home</a>{% icon 'chevron-right' 12 %}<a href="{% url 'portfolio:work' %}">Work</a>{% icon 'chevron-right' 12 %}<span>{{ project.title }}</span></nav>
+      <div class="case-hero-grid">
+        <div class="reveal delay-1">
+          <p class="section-kicker">{{ project.category|default:'SELECTED WORK' }} / {{ project.status|upper }}</p>
+          <h1 class="case-title">{{ project.title }}</h1>
+          <div class="case-summary markdown-output prose">{{ project.description_html|safe }}</div>
+          <div class="case-links">
+            {% if project.external_url %}<a class="button button-primary" href="{{ project.external_url }}" target="_blank" rel="noopener noreferrer">Visit live project {% icon 'arrow-up-right' 15 %}</a>{% endif %}
+            {% if project.repo_url %}<a class="button button-outline" href="{{ project.repo_url }}" target="_blank" rel="noopener noreferrer">View source {% icon 'github' 15 %}</a>{% endif %}
+          </div>
+        </div>
+        <div class="case-meta-card reveal delay-2">
+          <p class="section-kicker">PROJECT DETAILS</p>
+          <dl>
+            {% if project.client %}<div><dt>Client</dt><dd>{{ project.client }}</dd></div>{% endif %}
+            {% if project.role %}<div><dt>Role</dt><dd>{{ project.role }}</dd></div>{% endif %}
+            {% if project.year %}<div><dt>Year</dt><dd>{{ project.year }}</dd></div>{% endif %}
+            {% if project.duration %}<div><dt>Duration</dt><dd>{{ project.duration }}</dd></div>{% endif %}
+            <div><dt>Status</dt><dd><span class="status-pill"><span class="pulse-dot"></span>{{ project.get_status_display }}</span></dd></div>
+          </dl>
+          <div class="tag-list">{% for tag in project.tag_list %}<span class="tag">{{ tag }}</span>{% endfor %}</div>
+        </div>
+      </div>
+    </section>
+
+    {% if project.cover_image or images %}
+    <section class="case-media wrap reveal">
+      {% if project.cover_image %}<figure class="case-cover"><img src="{{ project.cover_image.url }}" alt="{{ project.title }} cover" loading="lazy"><figcaption class="mono">{{ project.title }} — primary view</figcaption></figure>{% endif %}
+      {% if images %}
+      <div class="case-gallery" data-lightbox-gallery>
+        {% for image in images %}<button class="gallery-tile" type="button" data-lightbox-src="{{ image.image.url }}" data-lightbox-caption="{{ image.caption|default:project.title }}" aria-label="Open image {{ forloop.counter }}"><img src="{{ image.image.url }}" alt="{{ image.alt_text|default:project.title }}" loading="lazy">{% if image.caption %}<span class="gallery-caption">{{ image.caption }}</span>{% endif %}</button>{% endfor %}
+      </div>
+      {% endif %}
+    </section>
+    {% endif %}
+
+    {% if project.has_case_study %}
+    <section class="band case-study-band">
+      <div class="wrap section case-study-grid">
+        {% if project.challenge_markdown %}<div class="case-block reveal"><span class="case-block-number mono">01</span><p class="section-kicker">THE CHALLENGE</p><h2>What needed to change</h2><div class="markdown-output prose">{{ project.challenge_html|safe }}</div></div>{% endif %}
+        {% if project.approach_markdown %}<div class="case-block reveal delay-1"><span class="case-block-number mono">02</span><p class="section-kicker">THE APPROACH</p><h2>How we built it</h2><div class="markdown-output prose">{{ project.approach_html|safe }}</div></div>{% endif %}
+        {% if project.outcome_markdown %}<div class="case-block reveal delay-1"><span class="case-block-number mono">03</span><p class="section-kicker">THE OUTCOME</p><h2>What changed</h2><div class="markdown-output prose">{{ project.outcome_html|safe }}</div></div>{% endif %}
+      </div>
+    </section>
+    {% endif %}
+
+    <nav class="wrap case-pagination" aria-label="Project navigation">
+      {% if previous %}<a class="case-page-link" href="{{ previous.get_absolute_url }}"><span class="mono">{% icon 'arrow-left' 14 %} PREVIOUS</span><strong>{{ previous.title }}</strong></a>{% else %}<span></span>{% endif %}
+      {% if next_project %}<a class="case-page-link align-right" href="{{ next_project.get_absolute_url }}"><span class="mono">NEXT {% icon 'arrow-right' 14 %}</span><strong>{{ next_project.title }}</strong></a>{% endif %}
+    </nav>
+
+    {% if related %}
+    <section class="wrap section related-section">
+      <div class="section-head reveal"><div><p class="section-kicker">KEEP EXPLORING</p><h2 class="section-title">More like <em>this.</em></h2></div><a class="text-link" href="{% url 'portfolio:work' %}">All work {% icon 'arrow-up-right' 13 %}</a></div>
+      <div class="project-grid">{% for item in related %}<article class="project-card reveal" data-tilt><a class="project-card-link" href="{{ item.get_absolute_url }}"><div class="project-media {% if not item.cover_image %}is-empty{% endif %}">{% if item.cover_image %}<img src="{{ item.cover_image.url }}" alt="{{ item.title }}" loading="lazy">{% else %}<div class="project-fallback"><span class="mono">{{ item.year|default:'—' }}</span></div>{% endif %}<span class="project-open">{% icon 'arrow-up-right' 18 %}</span></div><div class="project-info"><h3>{{ item.title }}</h3><p>{{ item.description_plain|truncatechars:110 }}</p></div></a></article>{% endfor %}</div>
+    </section>
+    {% endif %}
+  </article>
+</main>
+{% endblock %}

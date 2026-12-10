@@ -1,0 +1,4 @@
+{% extends 'portfolio/base.html' %}
+{% load portfolio_tags %}
+{% block title %}Briefly unavailable — 503{% endblock %}
+{% block content %}<main><section class="wrap error-page reveal"><span class="error-code mono">503</span><p class="section-kicker">MAINTENANCE MODE</p><h1>A quick tune-up.</h1><p>The portfolio is being updated right now. It will be back shortly.</p><div class="error-actions"><a class="button button-primary" href="/">Try again {% icon 'arrow-up-right' 15 %}</a></div></section></main>{% endblock %}

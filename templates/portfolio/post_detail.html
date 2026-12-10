@@ -1,0 +1,45 @@
+{% extends 'portfolio/base.html' %}
+{% load portfolio_tags %}
+{% block title %}{{ post.title }} — {% if profile %}{{ profile.name }}{% endif %}{% endblock %}
+{% block meta_description %}{{ post.excerpt|default:post.title }}{% endblock %}
+{% block extra_meta %}<meta property="article:published_time" content="{{ post.published_at|date:'c' }}">{% if post.cover_image %}<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ post.cover_image.url }}">{% endif %}{% endblock %}
+{% block content %}
+<main>
+  <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+  <article class="article">
+    <header class="article-header wrap">
+      <nav class="breadcrumb mono reveal"><a href="{% url 'portfolio:home' %}">Home</a>{% icon 'chevron-right' 12 %}<a href="{% url 'portfolio:writing' %}">Writing</a>{% icon 'chevron-right' 12 %}<span>Article</span></nav>
+      <div class="reveal delay-1">
+        {% if post.category %}<span class="article-category mono">{{ post.category.name }}</span>{% endif %}
+        <h1 class="article-title">{{ post.title }}</h1>
+        {% if post.excerpt %}<p class="article-excerpt">{{ post.excerpt }}</p>{% endif %}
+        <div class="article-meta mono">
+          <span>{% icon 'calendar' 14 %} {{ post.published_at|date:'F j, Y' }}</span>
+          <span>{% icon 'clock' 14 %} {{ post.reading_minutes }} min read</span>
+          <span>{% icon 'eye' 14 %} {{ post.views }} views</span>
+        </div>
+      </div>
+    </header>
+
+    {% if post.cover_image %}<div class="wrap article-cover reveal"><img src="{{ post.cover_image.url }}" alt=""></div>{% endif %}
+
+    <div class="wrap article-layout">
+      <aside class="article-toc" data-article-toc>
+        <p class="section-kicker">ON THIS PAGE</p>
+        {% if headings %}<nav aria-label="Table of contents">{% for heading in headings %}<a href="#{{ heading.anchor }}" data-toc-link>{{ heading.title }}</a>{% endfor %}</nav>{% else %}<p class="muted-small">A short read — no sections to jump to.</p>{% endif %}
+        <div class="article-share"><p class="section-kicker">SHARE</p><button type="button" data-copy-link data-copy-value="{{ request.build_absolute_uri }}">{% icon 'copy' 15 %} Copy link</button></div>
+      </aside>
+      <div class="article-body markdown-output prose reveal delay-1">{{ content_html|safe }}</div>
+    </div>
+
+    <footer class="wrap article-footer">
+      <div class="article-tags">{% for tag in post.tag_list %}<span class="tag">#{{ tag }}</span>{% endfor %}</div>
+      <div class="article-author"><div class="author-avatar">{% if profile.portrait %}<img src="{{ profile.portrait.url }}" alt="">{% else %}{{ profile.initials }}{% endif %}</div><div><p class="section-kicker">WRITTEN BY</p><strong>{{ profile.name }}</strong><span>{{ profile.role }}</span></div></div>
+    </footer>
+  </article>
+
+  {% if related %}
+  <section class="wrap section related-section"><div class="section-head reveal"><div><p class="section-kicker">KEEP READING</p><h2 class="section-title">More from the <em>workbench.</em></h2></div><a class="text-link" href="{% url 'portfolio:writing' %}">All writing {% icon 'arrow-up-right' 13 %}</a></div><div class="post-grid">{% for item in related %}<a class="post-card reveal" href="{{ item.get_absolute_url }}"><div class="post-card-media">{% if item.cover_image %}<img src="{{ item.cover_image.url }}" alt="" loading="lazy">{% else %}<span class="mono">{% icon 'book' 28 %}</span>{% endif %}</div><div class="post-card-body"><span class="post-meta mono">{{ item.reading_minutes }} MIN READ</span><h3>{{ item.title }}</h3><p>{{ item.excerpt }}</p></div></a>{% endfor %}</div></section>
+  {% endif %}
+</main>
+{% endblock %}

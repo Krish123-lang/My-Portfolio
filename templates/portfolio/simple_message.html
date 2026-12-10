@@ -1,0 +1,5 @@
+{% extends 'portfolio/base.html' %}
+{% block title %}{{ title }} — {% if profile %}{{ profile.name }}{% endif %}{% endblock %}
+{% block content %}
+<main><section class="wrap simple-message reveal"><span class="mono">PORTFOLIO / NOTICE</span><h1>{{ title }}</h1><p>{{ message }}</p><a class="button button-outline" href="{% url 'portfolio:home' %}">Back to home</a></section></main>
+{% endblock %}

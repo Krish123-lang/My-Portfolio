@@ -1,0 +1,4 @@
+{% extends 'portfolio/base.html' %}
+{% load portfolio_tags %}
+{% block title %}Page not found — 404{% endblock %}
+{% block content %}<main><section class="wrap error-page reveal"><span class="error-code mono">404</span><p class="section-kicker">THIS PAGE WANDERED OFF</p><h1>Nothing lives at this address.</h1><p>The link may be old, or the page may have moved. The work is still right where you left it.</p><div class="error-actions"><a class="button button-primary" href="/">Back to home {% icon 'arrow-up-right' 15 %}</a><a class="button button-outline" href="/work/">Browse the work</a></div></section></main>{% endblock %}

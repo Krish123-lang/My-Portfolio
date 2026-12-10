@@ -1,0 +1,6 @@
+{% extends 'portfolio/base.html' %}
+{% load portfolio_tags %}
+{% block title %}Delete article — Studio{% endblock %}
+{% block content %}
+<main class="studio"><div class="wrap confirm-panel reveal"><span class="confirm-icon">{% icon 'trash' 26 %}</span><p class="section-kicker">PLEASE CONFIRM</p><h1>Delete “{{ post.title }}”?</h1><p>This permanently removes the article from the site and the archive.</p><div class="confirm-actions"><a class="button button-quiet" href="{% url 'portfolio:post_list' %}">Keep it</a><form method="post">{% csrf_token %}<button class="button button-danger" type="submit">Delete article</button></form></div></div></main>
+{% endblock %}

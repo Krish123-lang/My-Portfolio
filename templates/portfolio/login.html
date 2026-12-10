@@ -1,0 +1,30 @@
+{% extends 'portfolio/base.html' %}
+{% load portfolio_tags %}
+{% block title %}Studio sign in — {% if profile %}{{ profile.name }}{% endif %}{% endblock %}
+{% block content %}
+<main>
+  <div class="auth-shell wrap">
+    <div class="auth-panel reveal">
+      <span class="auth-mark">{% icon 'lock' 22 %}</span>
+      <p class="section-kicker">PRIVATE WORKSPACE</p>
+      <h1>Welcome back.</h1>
+      <p class="auth-copy">Sign in to manage the portfolio, reply to messages, and publish new work.</p>
+      <form method="post" class="stack-form" action="{% url 'portfolio:login' %}">
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="form-errors">{% for error in form.non_field_errors %}<span>{{ error }}</span>{% endfor %}</div>{% endif %}
+        <label class="field"><span>Username</span><input type="text" name="username" value="{{ form.username.value|default:'' }}" autocomplete="username" required autofocus></label>
+        <label class="field"><span>Password</span><input type="password" name="password" autocomplete="current-password" required></label>
+        <input type="hidden" name="next" value="{{ next }}">
+        <button class="button button-primary" type="submit">Sign in {% icon 'arrow-right' 15 %}</button>
+      </form>
+      <p class="auth-footnote mono">PROTECTED BY RATE LIMITING &amp; SESSION SECURITY</p>
+    </div>
+    <aside class="auth-aside reveal delay-1">
+      <p class="mono">THE STUDIO</p>
+      <h2>One place for every detail.</h2>
+      <p>Write in Markdown, upload images, manage projects and articles, read incoming messages, and keep an eye on how the site is doing.</p>
+      <div class="auth-lines"><i></i><i></i><i></i></div>
+    </aside>
+  </div>
+</main>
+{% endblock %}

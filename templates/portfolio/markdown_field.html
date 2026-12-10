@@ -1,0 +1,8 @@
+<div class="md-editor field-wide" data-md-editor data-preview-url="{% url 'portfolio:markdown_preview' %}" data-upload-url="{% url 'portfolio:markdown_image_upload' %}">
+  <div class="md-editor-label"><span>{{ label|default:field.label }}</span>{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}</div>
+  {% include 'portfolio/markdown_toolbar.html' %}
+  {{ field }}
+  <div class="md-preview markdown-output"></div>
+  <div class="md-status mono">Ready · write your content</div>
+  {% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+</div>

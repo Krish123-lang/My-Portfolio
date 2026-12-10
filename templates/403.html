@@ -1,0 +1,4 @@
+{% extends 'portfolio/base.html' %}
+{% load portfolio_tags %}
+{% block title %}Access denied — 403{% endblock %}
+{% block content %}<main><section class="wrap error-page reveal"><span class="error-code mono">403</span><p class="section-kicker">PRIVATE AREA</p><h1>This part is off-limits.</h1><p>You don't have access to that page. If you're the owner, sign in from the studio link.</p><div class="error-actions"><a class="button button-primary" href="/">Back to home {% icon 'arrow-up-right' 15 %}</a></div></section></main>{% endblock %}

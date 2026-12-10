@@ -1,0 +1,15 @@
+{% extends 'portfolio/base.html' %}
+{% load portfolio_tags %}
+{% block title %}Inbox — Studio{% endblock %}
+{% block content %}
+<main class="studio">
+  <div class="wrap">
+    <a class="back-link" href="{% url 'portfolio:dashboard' %}">← Back to studio</a>
+    <div class="studio-heading reveal"><div><p class="section-kicker">PRIVATE / INBOX</p><h1>Messages</h1><p class="studio-subtitle">{{ unread_count }} unread. Sender addresses are kept private and never shown on the site.</p></div><a class="button button-outline" href="{% url 'portfolio:messages_export' %}">Export CSV {% icon 'download' 15 %}</a></div>
+    <div class="category-filters reveal studio-filters"><a class="filter-chip {% if state == 'all' %}is-active{% endif %}" href="{% url 'portfolio:messages' %}">All</a><a class="filter-chip {% if state == 'unread' %}is-active{% endif %}" href="{% url 'portfolio:messages' %}?state=unread">Unread ({{ unread_count }})</a><a class="filter-chip {% if state == 'read' %}is-active{% endif %}" href="{% url 'portfolio:messages' %}?state=read">Read</a></div>
+    <div class="message-list reveal">
+      {% for item in messages %}<a class="message-row {% if not item.is_read %}is-unread{% endif %}" href="{% url 'portfolio:message_detail' item.pk %}"><span class="message-avatar">{{ item.name|slice:':1'|upper }}</span><div class="message-main"><div class="message-top"><strong>{{ item.name }}</strong><span class="mono">{{ item.created_at|date:'M j, Y H:i' }}</span></div><span class="message-subject">{{ item.subject|default:'(no subject)' }}</span><p>{{ item.excerpt }}</p></div>{% if not item.is_read %}<span class="unread-dot"></span>{% endif %}{% icon 'chevron-right' 16 %}</a>{% empty %}<div class="empty-studio"><span class="mono">INBOX ZERO</span><p>No messages in this view.</p></div>{% endfor %}
+    </div>
+  </div>
+</main>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends 'portfolio/base.html' %}
+{% load portfolio_tags %}
+{% block title %}Contact — {% if profile %}{{ profile.name }}{% endif %}{% endblock %}
+{% block meta_description %}Get in touch about a project, collaboration, or a worthwhile problem.{% endblock %}
+{% block content %}
+<main>
+  <section class="page-hero wrap">
+    <p class="eyebrow reveal"><span class="eyebrow-line"></span>LET'S TALK / 03</p>
+    <h1 class="page-title reveal delay-1">Start a <em>conversation.</em></h1>
+    <p class="page-lede reveal delay-2">Tell me what you're working on. The more context you share, the more useful the first conversation will be.</p>
+  </section>
+
+  <section class="wrap contact-page-grid">
+    <div class="contact-form-panel reveal">
+      <div class="contact-panel-head"><p class="section-kicker">SEND A MESSAGE</p><h2>A few details to begin.</h2></div>
+      <form method="post" action="{% url 'portfolio:contact' %}" data-contact-form novalidate>
+        {% csrf_token %}
+        <div class="form-grid">
+          <label class="field"><span>Your name <b>*</b></span><input type="text" name="name" value="{{ form.name.value|default:'' }}" placeholder="Ada Lovelace" required autocomplete="name">{% for error in form.name.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</label>
+          <label class="field"><span>Email address <b>*</b></span><input type="email" name="email" value="{{ form.email.value|default:'' }}" placeholder="ada@example.com" required autocomplete="email">{% for error in form.email.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</label>
+          <label class="field field-wide"><span>Subject</span><input type="text" name="subject" value="{{ form.subject.value|default:'' }}" placeholder="What's this about?">{% for error in form.subject.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</label>
+          <label class="field field-wide"><span>Your message <b>*</b></span><textarea name="message" rows="7" placeholder="A little about the problem, the timeline, and what success looks like…" required>{{ form.message.value|default:'' }}</textarea>{% for error in form.message.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</label>
+          <label class="honeypot" aria-hidden="true">Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+        </div>
+        <div class="form-foot"><p>Typical reply within one working day. No newsletters, no noise.</p><button class="button button-primary" type="submit">Send message {% icon 'send' 15 %}</button></div>
+        <div class="form-status" data-contact-status aria-live="polite"></div>
+      </form>
+    </div>
+
+    <aside class="contact-sidebar reveal delay-1">
+      <div class="contact-detail-card"><span class="contact-detail-icon">{% icon 'mail' 20 %}</span><p class="section-kicker">EMAIL DIRECTLY</p>{% if profile.email %}<a class="contact-email" href="mailto:{{ profile.email }}" data-copy-value="{{ profile.email }}">{{ profile.email }}</a>{% else %}<p class="muted">Prefer the form above.</p>{% endif %}{% if profile.email %}<button type="button" class="copy-button" data-copy> {% icon 'copy' 14 %} Copy</button>{% endif %}</div>
+      <div class="contact-detail-card"><span class="contact-detail-icon">{% icon 'map-pin' 20 %}</span><p class="section-kicker">LOCATION</p><strong>{{ profile.location|default:'Remote / worldwide' }}</strong><p class="muted-small">Working across time zones, async by default.</p></div>
+      <div class="contact-detail-card"><span class="contact-detail-icon">{% icon 'clock' 20 %}</span><p class="section-kicker">AVAILABILITY</p><strong>{{ profile.availability }}</strong><p class="muted-small">Currently taking on select projects.</p></div>
+      <div class="contact-socials"><p class="section-kicker">ELSEWHERE</p><div class="social-row">{% for link in social_links %}<a href="{{ link.url }}" target="_blank" rel="noopener noreferrer" title="{{ link.label }}">{% icon link.icon 18 %}<span>{{ link.label }}</span></a>{% empty %}<a href="{% url 'portfolio:home' %}">Back to home</a>{% endfor %}</div></div>
+    </aside>
+  </section>
+
+  {% if faqs %}
+  <section class="band faq-band"><div class="wrap section faq-grid"><div class="reveal"><p class="section-kicker">BEFORE YOU WRITE</p><h2 class="section-title">A few <em>answers.</em></h2></div><div class="faq-list reveal delay-1">{% for faq in faqs %}<details class="faq-item"><summary>{{ faq.question }}<span class="faq-toggle">{% icon 'plus' 16 %}</span></summary><div class="faq-answer markdown-output tiny">{{ faq.answer|linebreaks }}</div></details>{% endfor %}</div></div></section>
+  {% endif %}
+</main>
+{% endblock %}

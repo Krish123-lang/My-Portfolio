@@ -1,0 +1,19 @@
+{% extends 'portfolio/base.html' %}
+{% load static %}{% load portfolio_tags %}
+{% block title %}Site settings — Studio{% endblock %}
+{% block content %}
+<main class="studio form-page">
+  <div class="wrap">
+    <a class="back-link" href="{% url 'portfolio:dashboard' %}">← Back to studio</a>
+    <div class="form-page-head reveal"><p class="section-kicker">STUDIO / CONFIGURATION</p><h1>Site settings</h1><p>Control the site title, SEO copy, accent palette, contact routing, and optional features.</p></div>
+    <form method="post" enctype="multipart/form-data" class="content-form reveal delay-1">
+      {% csrf_token %}
+      {% for field in form %}
+        <label class="field {% if field.name == 'meta_description' or field.name == 'services_intro' %}field-wide{% endif %}"><span>{{ field.label }}{% if field.field.required %} <b>*</b>{% endif %}</span>{{ field }}{% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}</label>
+      {% endfor %}
+      <div class="form-actions"><a class="button button-quiet" href="{% url 'portfolio:dashboard' %}">Cancel</a><button class="button button-primary" type="submit">Save settings {% icon 'check' 15 %}</button></div>
+    </form>
+    {% if site.maintenance_mode %}<div class="warning-note reveal">{% icon 'shield' 17 %}<span>Maintenance mode is on. Remember to switch it off when you're done.</span></div>{% endif %}
+  </div>
+</main>
+{% endblock %}

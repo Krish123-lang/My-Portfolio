@@ -1,0 +1,14 @@
+{% extends 'portfolio/base.html' %}
+{% load portfolio_tags %}
+{% block title %}Subscribers — Studio{% endblock %}
+{% block content %}
+<main class="studio">
+  <div class="wrap">
+    <a class="back-link" href="{% url 'portfolio:dashboard' %}">← Back to studio</a>
+    <div class="studio-heading reveal"><div><p class="section-kicker">PRIVATE / AUDIENCE</p><h1>Newsletter subscribers</h1><p class="studio-subtitle">{{ subscribers|length }} people on the list. Export for your mail provider at any time.</p></div><a class="button button-outline" href="{% url 'portfolio:subscribers_export' %}">Export CSV {% icon 'download' 15 %}</a></div>
+    <div class="message-list reveal">
+      {% for item in subscribers %}<div class="message-row"><span class="message-avatar">{{ item.email|slice:':1'|upper }}</span><div class="message-main"><div class="message-top"><strong>{{ item.email }}</strong><span class="mono">{{ item.created_at|date:'M j, Y' }}</span></div><span class="message-subject">{% if item.is_active %}Active subscription{% else %}Unsubscribed{% endif %}</span></div><form method="post" action="{% url 'portfolio:subscriber_delete' item.pk %}">{% csrf_token %}<button class="icon-link danger-link" type="submit" title="Remove subscriber">REMOVE</button></form></div>{% empty %}<div class="empty-studio"><span class="mono">NO SUBSCRIBERS YET</span><p>When someone signs up from the footer, they'll appear here.</p></div>{% endfor %}
+    </div>
+  </div>
+</main>
+{% endblock %}

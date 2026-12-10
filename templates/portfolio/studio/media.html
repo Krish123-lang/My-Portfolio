@@ -1,0 +1,18 @@
+{% extends 'portfolio/base.html' %}
+{% load portfolio_tags %}
+{% block title %}Media library — Studio{% endblock %}
+{% block content %}
+<main class="studio">
+  <div class="wrap">
+    <a class="back-link" href="{% url 'portfolio:dashboard' %}">← Back to studio</a>
+    <div class="studio-heading reveal"><div><p class="section-kicker">PRIVATE / ASSETS</p><h1>Media library</h1><p class="studio-subtitle">Upload images and documents. Files are validated before they are stored.</p></div><button class="button button-primary" type="button" data-open-upload>{% icon 'upload' 15 %} Upload file</button></div>
+    <section class="studio-panel upload-drop reveal" data-upload-panel hidden>
+      <div class="studio-panel-head"><div><p class="section-kicker">NEW UPLOAD</p><h2>Choose a file</h2></div><button class="icon-button" type="button" data-close-upload aria-label="Close">{% icon 'close' 17 %}</button></div>
+      <form method="post" enctype="multipart/form-data" class="upload-form"><label class="field"><span>Image, PDF, or DOCX — up to 5 MB for images</span><input type="file" name="file" accept=".jpg,.jpeg,.png,.webp,.pdf,.docx" required></label><button class="button button-primary" type="submit">Upload {% icon 'upload' 15 %}</button></form>
+    </section>
+    <div class="media-grid reveal">
+      {% for file in files %}<div class="media-tile"><div class="media-preview">{% if file.path|lower|slice:'-4' == '.pdf' or file.path|lower|slice:'-5' == '.docx' %}<span>{% icon 'file' 34 %}</span>{% else %}<img src="{{ file.url }}" alt="{{ file.name }}" loading="lazy">{% endif %}</div><div class="media-tile-info"><span title="{{ file.name }}">{{ file.name }}</span><span class="mono">{{ file.size|file_size }}</span></div><span class="media-path mono" title="{{ file.path }}">{{ file.path }}</span><form method="post" action="{% url 'portfolio:media_delete' %}">{% csrf_token %}<input type="hidden" name="path" value="{{ file.path }}"><button class="media-delete" type="submit" title="Delete file">{% icon 'trash' 15 %}</button></form></div>{% empty %}<div class="empty-studio"><span class="mono">EMPTY LIBRARY</span><p>Upload an image or document to get started.</p></div>{% endfor %}
+    </div>
+  </div>
+</main>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends 'portfolio/base.html' %}
+{% load portfolio_tags %}
+{% block title %}Audit log — Studio{% endblock %}
+{% block content %}
+<main class="studio">
+  <div class="wrap">
+    <a class="back-link" href="{% url 'portfolio:dashboard' %}">← Back to studio</a>
+    <div class="studio-heading reveal"><div><p class="section-kicker">PRIVATE / SECURITY</p><h1>Audit log</h1><p class="studio-subtitle">A record of meaningful changes made from the studio. Newest first.</p></div><span class="mono panel-note">{{ entries|length }} EVENTS</span></div>
+    <div class="audit-list reveal">{% for entry in entries %}<div class="audit-row"><span class="audit-marker">{% icon 'check' 15 %}</span><div><strong>{{ entry.action }}</strong><small>{{ entry.detail|default:'No additional detail' }}</small></div><span class="mono">{{ entry.user.username|default:'system' }}</span><span class="audit-date mono">{{ entry.created_at|date:'M j, Y H:i' }}</span></div>{% empty %}<div class="empty-studio"><span class="mono">NO EVENTS YET</span><p>Changes you make in the studio will be listed here.</p></div>{% endfor %}</div>
+  </div>
+</main>
+{% endblock %}

@@ -1,0 +1,196 @@
+{% extends 'portfolio/base.html' %}
+{% load static %}{% load portfolio_tags %}
+{% block title %}{% if profile %}{{ profile.name }} — {{ profile.role }}{% else %}Portfolio{% endif %}{% endblock %}
+{% block meta_description %}{% if site %}{{ site.meta_description }}{% else %}{{ profile.tagline }}{% endif %}{% endblock %}
+{% block content %}
+<main>
+  <section class="hero" id="home">
+    <div class="hero-glow" aria-hidden="true"></div>
+    <div class="wrap hero-layout">
+      <div class="hero-copy-col">
+        <p class="eyebrow reveal"><span class="eyebrow-line"></span><span data-typewriter data-words="{{ profile.role|default:'Software engineer' }}|Product builder|Systems thinker"></span></p>
+        <h1 class="hero-title">
+          <span class="hero-line reveal delay-1">{% if profile.hero_headline %}{{ profile.hero_headline }}{% else %}I build digital products{% endif %}</span>
+          <span class="hero-line hero-accent reveal delay-2"><em>with clarity</em> and care.</span>
+        </h1>
+        <p class="hero-description reveal delay-3">{{ profile.tagline }}</p>
+        <div class="hero-actions reveal delay-4">
+          <a class="button button-primary" href="{% url 'portfolio:work' %}" data-cursor-hover>Explore the work {% icon 'arrow-up-right' 15 %}</a>
+          <a class="button button-ghost" href="{% url 'portfolio:contact' %}">Start a conversation</a>
+        </div>
+        <div class="hero-meta reveal delay-4">
+          <span class="availability"><span class="pulse-dot"></span>{{ profile.availability }}</span>
+          <span class="hero-meta-sep"></span>
+          <span class="mono">{% if profile.location %}{{ profile.location }}{% else %}Remote{% endif %}</span>
+        </div>
+      </div>
+      <div class="hero-visual reveal delay-2" aria-hidden="true">
+        <div class="hero-visual-grid"></div>
+        <div class="orbit orbit-outer"><i></i><i></i></div>
+        <div class="orbit orbit-inner"><i></i></div>
+        <div class="code-window" data-tilt>
+          <div class="code-window-bar"><span class="window-lights"><i></i><i></i><i></i></span><span class="mono">profile.py</span><span class="mono">◎ live</span></div>
+          <pre class="code-window-body"><span class="c-key">class</span> <span class="c-name">Builder</span>:
+  <span class="c-key">def</span> <span class="c-fn">build</span>(self, idea):
+      <span class="c-key">return</span> <span class="c-str">"thoughtful software"</span>
+
+  <span class="c-prop">focus</span> = <span class="c-list">[
+      "clarity",
+      "craft",
+      "people"
+  ]</span>
+  <span class="c-prop">status</span> = <span class="c-str">"in flow"</span></pre>
+          <div class="code-window-foot"><span class="mono">SYSTEM / ONLINE</span><span class="signal-bars"><i></i><i></i><i></i><i></i></span></div>
+        </div>
+        {% if profile.portrait %}<div class="hero-portrait"><img src="{{ profile.portrait.url }}" alt="Portrait of {{ profile.name }}" loading="eager"></div>{% endif %}
+        <span class="hero-visual-tag mono">01 / INTENTIONALLY BUILT</span>
+      </div>
+    </div>
+    <div class="wrap hero-scroll mono" aria-hidden="true"><span>Scroll to explore</span><span class="scroll-line"></span></div>
+  </section>
+
+  <section class="metrics-strip" aria-label="Highlights">
+    <div class="wrap metrics-grid">
+      <div class="metric reveal"><strong class="count-up" data-count="{{ profile.experience_years|default:20 }}">0</strong><span class="metric-plus">+</span><span class="metric-label">Years shaping software</span></div>
+      <div class="metric reveal delay-1"><strong class="count-up" data-count="{{ project_count|default:0 }}">0</strong><span class="metric-plus">+</span><span class="metric-label">Products shipped with care</span></div>
+      <div class="metric reveal delay-2"><strong data-static>∞</strong><span class="metric-label">Curiosity for hard problems</span></div>
+      <div class="metric reveal delay-3"><strong data-static>24/7</strong><span class="metric-label">Bias toward clear thinking</span></div>
+    </div>
+  </section>
+
+  <section class="section work-section" id="work">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div><p class="section-kicker">01 / SELECTED WORK</p><h2 class="section-title">Work that earns <em>attention.</em></h2></div>
+        <div class="section-head-side"><p class="section-intro">A small collection of products and systems built around real needs — clear thinking, considered craft, measurable outcomes.</p><a class="text-link" href="{% url 'portfolio:work' %}">All projects {% icon 'arrow-up-right' 13 %}</a></div>
+      </div>
+      <div class="project-grid">
+        {% for project in recent_projects|slice:':4' %}
+        <article class="project-card reveal {% cycle '' 'delay-1' %}" data-tilt data-cursor-hover>
+          <a class="project-card-link" href="{{ project.get_absolute_url }}" aria-label="View {{ project.title }}">
+            <div class="project-media {% if not project.cover_image %}is-empty{% endif %}">
+              {% if project.cover_image %}<img src="{{ project.cover_image.url }}" alt="{{ project.title }}" loading="lazy">{% else %}<div class="project-fallback" aria-hidden="true"><span class="mono">{{ forloop.counter|stringformat:'02d' }}</span><i></i><b></b></div>{% endif %}
+              <span class="project-index mono">{{ forloop.counter|stringformat:'02d' }} / {{ project.category|default:'FEATURED' }}</span>
+              <span class="project-open">{% icon 'arrow-up-right' 18 %}</span>
+            </div>
+            <div class="project-info">
+              <div class="project-title-row"><h3>{{ project.title }}</h3>{% if project.year %}<span class="mono year">{{ project.year }}</span>{% endif %}</div>
+              <p>{{ project.description_plain|truncatechars:150 }}</p>
+              <div class="tag-list">{% for tag in project.tag_list|slice:':4' %}<span class="tag">{{ tag }}</span>{% endfor %}</div>
+            </div>
+          </a>
+        </article>
+        {% empty %}
+        <div class="empty-state reveal"><span class="mono">WORK / IN PROGRESS</span><h3>Good work is on its way.</h3><p>Featured projects will appear here soon.</p></div>
+        {% endfor %}
+      </div>
+      <div class="work-cta reveal"><a class="button button-outline" href="{% url 'portfolio:work' %}">Browse the full archive {% icon 'arrow-right' 15 %}</a></div>
+    </div>
+  </section>
+
+  <section class="band services-band">
+    <div class="wrap section">
+      <div class="section-head reveal"><div><p class="section-kicker">02 / WHAT I DO</p><h2 class="section-title">Skills with a <em>purpose.</em></h2></div><p class="section-intro">{{ site.services_intro|default:'I help teams turn ambitious ideas into software that feels simple to use and dependable to run.' }}</p></div>
+      <div class="service-grid">
+        {% for service in services %}
+        <article class="service-card reveal {% cycle '' 'delay-1' %}">
+          <span class="service-icon">{% icon service.icon 24 %}</span>
+          <span class="service-number mono">{{ forloop.counter|stringformat:'02d' }}</span>
+          <h3>{{ service.title }}</h3>
+          <p>{{ service.description }}</p>
+        </article>
+        {% empty %}
+        <article class="service-card reveal"><span class="service-icon">{% icon 'layers' 24 %}</span><h3>Product engineering</h3><p>From first sketch to production, with care for the details.</p></article>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <section class="section marquee-section" aria-label="Toolkit">
+    <div class="wrap"><p class="section-kicker reveal">03 / THE TOOLKIT</p></div>
+    <div class="marquee reveal"><div class="marquee-track">
+      {% for group in "1,2"|split %}{% for category, items in skills.items %}{% for skill in items %}<span class="marquee-item">{{ skill.name }}<i>✦</i></span>{% endfor %}{% endfor %}{% endfor %}
+    </div></div>
+  </section>
+
+  <section class="band about-preview">
+    <div class="wrap section about-preview-grid">
+      <div class="about-preview-aside reveal">
+        <p class="section-kicker">04 / A LITTLE ABOUT ME</p>
+        <h2 class="section-title">Good work starts with <em>good questions.</em></h2>
+        <div class="about-signature"><span class="signature-line"></span><span class="mono">{{ profile.signature_phrase|default:'Built with intention.' }}</span></div>
+        {% if profile.resume %}<a class="button button-outline" href="{{ profile.resume.url }}" target="_blank" rel="noopener">Download résumé {% icon 'download' 15 %}</a>{% endif %}
+      </div>
+      <div class="about-preview-copy reveal delay-1">
+        <div class="markdown-output prose">{{ profile.about_html|safe }}</div>
+        <div class="skill-chips">{% for skill in profile.skill_list|slice:':12' %}<span class="chip">{{ skill }}</span>{% endfor %}</div>
+        <a class="text-link" href="{% url 'portfolio:about' %}">More about me {% icon 'arrow-up-right' 13 %}</a>
+      </div>
+    </div>
+  </section>
+
+  {% if experiences %}
+  <section class="section experience-section">
+    <div class="wrap">
+      <div class="section-head reveal"><div><p class="section-kicker">05 / THE JOURNEY</p><h2 class="section-title">Where I've <em>been.</em></h2></div><a class="text-link" href="{% url 'portfolio:about' %}#timeline">Full timeline {% icon 'arrow-up-right' 13 %}</a></div>
+      <div class="timeline">
+        {% for job in experiences|slice:':3' %}
+        <article class="timeline-item reveal {% cycle '' 'delay-1' %}">
+          <div class="timeline-marker"><span></span></div>
+          <div class="timeline-date mono">{{ job.start_date|date:'Y' }} — {% if job.is_current %}NOW{% else %}{{ job.end_date|date:'Y' }}{% endif %}</div>
+          <div class="timeline-content"><h3>{{ job.role }}</h3><p class="timeline-org">{{ job.company }}{% if job.location %} · {{ job.location }}{% endif %}</p><div class="markdown-output tiny">{{ job.description_markdown|striptags|truncatechars:260 }}</div></div>
+        </article>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  {% if testimonials %}
+  <section class="band testimonial-band">
+    <div class="wrap section">
+      <div class="section-head reveal"><div><p class="section-kicker">06 / KIND WORDS</p><h2 class="section-title">People I've worked <em>with.</em></h2></div><div class="carousel-controls"><button type="button" data-testimonial-prev aria-label="Previous testimonial">{% icon 'arrow-left' 18 %}</button><button type="button" data-testimonial-next aria-label="Next testimonial">{% icon 'arrow-right' 18 %}</button></div></div>
+      <div class="testimonial-track" data-testimonial-track>
+        {% for item in testimonials %}
+        <article class="testimonial-card {% if forloop.first %}is-active{% endif %}"><span class="quote-mark">{% icon 'quote' 30 %}</span><div class="stars mono">{% for n in "12345"|make_list %}{% if forloop.counter <= item.rating %}★{% else %}☆{% endif %}{% endfor %}</div><blockquote>{{ item.quote }}</blockquote><div class="testimonial-person">{% if item.avatar %}<img src="{{ item.avatar.url }}" alt="">{% else %}<span class="avatar-initials">{{ item.initials }}</span>{% endif %}<div><strong>{{ item.client_name }}</strong><span>{{ item.client_role }}{% if item.company %} · {{ item.company }}{% endif %}</span></div></div></article>
+        {% endfor %}
+      </div>
+      <div class="carousel-dots" data-testimonial-dots>{% for item in testimonials %}<button type="button" class="{% if forloop.first %}is-active{% endif %}" data-slide="{{ forloop.counter0 }}" aria-label="Testimonial {{ forloop.counter }}"></button>{% endfor %}</div>
+    </div>
+  </section>
+  {% endif %}
+
+  {% if posts %}
+  <section class="section writing-preview">
+    <div class="wrap">
+      <div class="section-head reveal"><div><p class="section-kicker">07 / WRITING</p><h2 class="section-title">Notes from the <em>workbench.</em></h2></div><a class="text-link" href="{% url 'portfolio:writing' %}">All writing {% icon 'arrow-up-right' 13 %}</a></div>
+      <div class="post-grid">
+        {% for post in posts %}<a class="post-card reveal {% cycle '' 'delay-1' %}" href="{{ post.get_absolute_url }}"><div class="post-card-media">{% if post.cover_image %}<img src="{{ post.cover_image.url }}" alt="" loading="lazy">{% else %}<span class="mono">{% icon 'book' 30 %}</span>{% endif %}</div><div class="post-card-body"><span class="post-meta mono">{% if post.category %}{{ post.category.name }} · {% endif %}{{ post.reading_minutes }} MIN READ</span><h3>{{ post.title }}</h3><p>{{ post.excerpt }}</p><span class="post-card-link">Read article {% icon 'arrow-up-right' 13 %}</span></div></a>{% endfor %}
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  {% if faqs %}
+  <section class="band faq-band">
+    <div class="wrap section faq-grid">
+      <div class="reveal"><p class="section-kicker">08 / GOOD QUESTIONS</p><h2 class="section-title">Things people <em>ask.</em></h2><p class="section-intro">If your question isn't here, the contact form is always open.</p><a class="text-link" href="{% url 'portfolio:contact' %}">Ask me directly {% icon 'arrow-up-right' 13 %}</a></div>
+      <div class="faq-list reveal delay-1">
+        {% for faq in faqs %}<details class="faq-item" {% if forloop.first %}open{% endif %}><summary>{{ faq.question }}<span class="faq-toggle">{% icon 'plus' 16 %}</span></summary><div class="faq-answer markdown-output tiny">{{ faq.answer|linebreaks }}</div></details>{% endfor %}
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  <section class="contact-cta-wrap" id="contact">
+    <div class="wrap"><div class="contact-panel reveal">
+      <div class="contact-panel-glow" aria-hidden="true"></div>
+      <div class="contact-panel-copy"><p class="section-kicker">09 / START A CONVERSATION</p><h2>Have a worthwhile problem? <em>Let's make it simpler.</em></h2><p>{{ profile.contact_note }}</p></div>
+      <div class="contact-panel-actions">
+        {% if profile.email %}<a class="button button-primary" href="mailto:{{ profile.email }}">Say hello {% icon 'arrow-up-right' 15 %}</a>{% endif %}
+        <a class="button button-outline" href="{% url 'portfolio:contact' %}">Send a message</a>
+      </div>
+    </div></div>
+  </section>
+</main>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends 'portfolio/base.html' %}
+{% load portfolio_tags %}
+{% block title %}Gallery — {{ project.title }} — Studio{% endblock %}
+{% block content %}
+<main class="studio">
+  <div class="wrap">
+    <a class="back-link" href="{% url 'portfolio:project_list' %}">← All projects</a>
+    <div class="studio-heading reveal"><div><p class="section-kicker">CONTENT / GALLERY</p><h1>{{ project.title }}</h1><p class="studio-subtitle">Add supporting images. Order controls how they appear on the project page.</p></div><a class="button button-outline" href="{% url 'portfolio:project_edit' project.pk %}">Edit project details</a></div>
+    <div class="studio-panels">
+      <section class="studio-panel reveal">
+        <div class="studio-panel-head"><div><p class="section-kicker">UPLOAD</p><h2>Add an image</h2></div></div>
+        <form method="post" enctype="multipart/form-data" class="upload-form">
+          {% csrf_token %}
+          {% for field in form %}<label class="field"><span>{{ field.label }}</span>{{ field }}{% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</label>{% endfor %}
+          <button class="button button-primary" type="submit">Upload image {% icon 'upload' 15 %}</button>
+        </form>
+      </section>
+      <section class="studio-panel reveal delay-1">
+        <div class="studio-panel-head"><div><p class="section-kicker">CURRENT</p><h2>{{ images|length }} image{{ images|length|pluralize }}</h2></div></div>
+        {% if images %}
+        <div class="media-grid compact">
+          {% for image in images %}<div class="media-tile"><img src="{{ image.image.url }}" alt="{{ image.alt_text }}"><div class="media-tile-info"><span>{{ image.caption|default:'Untitled' }}</span><span class="mono">#{{ image.sort_order }}</span></div><form method="post" action="{% url 'portfolio:gallery_image_delete' image.pk %}">{% csrf_token %}<button class="media-delete" type="submit" title="Delete image">{% icon 'trash' 15 %}</button></form></div>{% endfor %}
+        </div>
+        {% else %}<p class="muted-small">No gallery images yet. Upload one to get started.</p>{% endif %}
+      </section>
+    </div>
+  </div>
+</main>
+{% endblock %}

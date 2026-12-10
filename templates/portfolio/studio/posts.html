@@ -1,0 +1,14 @@
+{% extends 'portfolio/base.html' %}
+{% load portfolio_tags %}
+{% block title %}Writing — Studio{% endblock %}
+{% block content %}
+<main class="studio">
+  <div class="wrap">
+    <a class="back-link" href="{% url 'portfolio:dashboard' %}">← Back to studio</a>
+    <div class="studio-heading reveal"><div><p class="section-kicker">CONTENT / WRITING</p><h1>Articles &amp; notes</h1><p class="studio-subtitle">Write in Markdown, preview as you go, and publish when ready.</p></div><a class="button button-primary" href="{% url 'portfolio:post_create' %}">New article {% icon 'plus' 15 %}</a></div>
+    <div class="article-table reveal">
+      {% for post in posts %}<article class="article-row"><div class="row-thumb">{% if post.cover_image %}<img src="{{ post.cover_image.url }}" alt="">{% else %}{% icon 'book' 20 %}{% endif %}</div><div class="row-main"><strong>{{ post.title }}</strong><span>{{ post.category.name|default:'Uncategorised' }} · {{ post.reading_minutes }} min read · {{ post.views }} views</span></div><span class="publish-state {% if post.is_published %}is-published{% endif %}"><i></i>{% if post.is_published %}Published{% else %}Draft{% endif %}{% if post.is_featured %} · Featured{% endif %}</span><span class="row-date mono">{{ post.published_at|date:'M j, Y'|default:'—' }}</span><div class="row-actions">{% if post.is_published %}<a class="icon-link" href="{{ post.get_absolute_url }}" target="_blank" rel="noopener">VIEW</a>{% endif %}<a class="icon-link" href="{% url 'portfolio:post_edit' post.pk %}">EDIT</a><a class="icon-link danger-link" href="{% url 'portfolio:post_delete' post.pk %}">DEL</a></div></article>{% empty %}<div class="empty-studio"><span class="mono">NO ARTICLES YET</span><p>Write your first note for the workbench.</p><a class="text-link" href="{% url 'portfolio:post_create' %}">New article {% icon 'arrow-up-right' 13 %}</a></div>{% endfor %}
+    </div>
+  </div>
+</main>
+{% endblock %}
