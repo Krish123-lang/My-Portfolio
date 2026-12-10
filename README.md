@@ -71,6 +71,44 @@ python manage.py check --deploy     # deployment sanity check (with production e
 python manage.py test portfolio     # full test suite (32 tests)
 ```
 
+## Deploy to PythonAnywhere
+
+1. Push this repository to GitHub, then clone it in a PythonAnywhere Bash console:
+
+   ```bash
+   git clone https://github.com/Krish123-lang/My-Portfolio.git developer-portfolio
+   cd ~/developer-portfolio
+   mkvirtualenv portfolio-venv --python=python3.13
+   pip install -r requirements.txt
+   ```
+
+2. In **Web**, create a **Manual Configuration** app using Python 3.13. Select `portfolio-venv` as its virtualenv and set the source code and working directory to `/home/<username>/developer-portfolio`.
+3. Edit the WSGI file linked from the Web tab. Replace its contents with the following, filling in your username and generating a unique secret with `python -c "import secrets; print(secrets.token_urlsafe(64))"`:
+
+   ```python
+   import os
+   import sys
+
+   path = "/home/<username>/developer-portfolio"
+   if path not in sys.path:
+       sys.path.insert(0, path)
+
+   os.environ["DJANGO_SETTINGS_MODULE"] = "config.settings"
+   os.environ["DJANGO_DEBUG"] = "0"
+   os.environ["DJANGO_SECRET_KEY"] = "<generated-secret>"
+   os.environ["DJANGO_ALLOWED_HOSTS"] = "<username>.pythonanywhere.com"
+   os.environ["DJANGO_CSRF_ORIGINS"] = "https://<username>.pythonanywhere.com"
+
+   from django.core.wsgi import get_wsgi_application
+
+   application = get_wsgi_application()
+   ```
+
+4. In the Bash console, run `python manage.py migrate`, `python manage.py collectstatic --no-input`, and `python manage.py createsuperuser`.
+5. In **Web → Static files**, map `/static/` to `/home/<username>/developer-portfolio/staticfiles` and `/media/` to `/home/<username>/developer-portfolio/media`. Reload the web app, then open its `<username>.pythonanywhere.com` URL.
+
+The database and uploaded media stay on your PythonAnywhere filesystem. The local `db.sqlite3` and `media/` are intentionally not in Git, so migrations create the starter content on the hosted site; upload any local media separately if you want to keep it.
+
 ## Production checklist
 
 Do not deploy with development settings. Set `DJANGO_DEBUG=0`, a long random `DJANGO_SECRET_KEY`, the exact `DJANGO_ALLOWED_HOSTS`, and optionally `DJANGO_CSRF_ORIGINS` (comma-separated trusted origins) when behind a proxy. Run `migrate` and `collectstatic` during deployment. Serve uploaded media from a properly configured web server or private object storage — Django's development media server is only enabled in debug mode. Back up `db.sqlite3` and `media/` together; use a managed database if multiple application instances will write concurrently. Configure proxy IP forwarding for django-axes only when the proxy strips untrusted forwarding headers.
